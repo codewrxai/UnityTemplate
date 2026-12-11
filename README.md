@@ -23,7 +23,8 @@ page that plays the game side of the bridge with no engine, so the template runs
 
 ## Play a Unity WebGL build
 
-1. Add the `com.codewrx.webmessagebus` package to the Unity project, install its `CodewrxBridge` WebGL template (menu
+1. Add the `com.codewrx.webmessagebus` package to the Unity project (in `Packages/manifest.json`:
+   `"com.codewrx.webmessagebus": "https://github.com/codewrxai/UnityToolkit.git?path=Packages/com.codewrx.webmessagebus"`; source at https://github.com/codewrxai/UnityToolkit), install its `CodewrxBridge` WebGL template (menu
    command) and choose it in Player Settings, so the build's page reports loading to this app and connects the bridge.
    Put every scene you want to open in the build's scene list.
 2. Build the WebGL player (`unity build "$PROJ" --profile WebGL --output-path <dir>`), then serve the output folder with
