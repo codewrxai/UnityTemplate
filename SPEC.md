@@ -30,6 +30,7 @@ organized and depend on each other._
 - `src/messaging/protocol.ts` is byte-identical in ThreeTemplate, UnrealTemplate and UnityTemplate;
   `src/messaging/FrameMessageBus.ts` and `dev/mock-game/` are identical in UnrealTemplate and UnityTemplate.
 - `src/config/scenes.ts` lists scenes as `{ name, scene }`. `vite-mock-game.ts` serves the mock game at `/mock-game/`.
+- `src/config/codewrx.ts` holds the codewrx badge settings (`SHOW_CODEWRX_BADGES`, `REMIX_REPOSITORY_URL`); `src/chrome/codewrx-badge.tsx` (with the pure `codewrx-badge-link.ts` and `codewrx-badge.css`) is rendered by `src/app.tsx` after the routes and shows on every page but `/play`. The four badge files are identical in all four starters.
 
 ## Game Systems  _(current-state — replace/merge)_
 _Each system, its responsibility, and its boundaries (what it owns vs. what it
@@ -74,6 +75,7 @@ styling, error handling, testing patterns actually used in this repo._
 - React keeps only discrete state; menus and splash run no frame loop.
 - The dev server and preview send COOP `same-origin` and COEP `credentialless`.
 - Every build output path is lowercase (`vite-lowercase-output.ts`).
+- The codewrx badge lives in `app.tsx`, never in Home: keep it when Home is redesigned, remove it only with `SHOW_CODEWRX_BADGES = false`, and keep the line `export const REMIX_REPOSITORY_URL: string = "…";` in that exact form, because Share writes it before it builds.
 
 ## Decisions  _(append-only log)_
 _Architectural decisions and their rationale — the "why", so future features don't
