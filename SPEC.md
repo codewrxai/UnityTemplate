@@ -47,6 +47,9 @@ delegates). One subsection per system._
   disconnected; a late `bridge:ready` still connects.
 - **Boundaries:** the game side is the `com.codewrx.webmessagebus` package and its `CodewrxBridge` WebGL template (or
   the mock game). Per-frame HUD values never cross the bridge; the in-game HUD is the player's own uGUI / UI Toolkit.
+- **Multiplayer:** multiplayer is the engine's own networking (Unity's); there is no `server/` folder or game
+  server script, and player services (sign-in, saves, leaderboards, the shop, the room hand-over) reach the game
+  through the Discord Game Client over the bridge.
 
 ### Scenes (D16)
 
@@ -87,6 +90,10 @@ relitigate settled choices. Append new entries; supersede rather than delete._
   without the bridge still plays (D15); scene changes of the same build stay in the frame (D16).
 - **Hosted HMR (2026-12-09):** the `wss`/443 HMR client setting applies only on a hosted preview (`REPL_ID`, or
   `VITE_HOSTED_PREVIEW=on`).
+- **Platform networking (2026-12-20, owner):** the dead `build:server` / `game-server` scripts and the unused
+  `@codewrx/discord-game-server` were removed; multiplayer is the engine's own (plan `starter-game-server-setup`
+  D5). The toolkit's game server and its Fusion-style networked sample belong to the BabylonJS, three.js and
+  Phaser starters.
 
 ## Dependencies  _(current-state — replace/merge)_
 _Runtime and build dependencies with versions, and why each is here. Nothing new
