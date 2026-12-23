@@ -30,7 +30,7 @@ organized and depend on each other._
 - `src/messaging/protocol.ts` is byte-identical in ThreeTemplate, UnrealTemplate and UnityTemplate;
   `src/messaging/FrameMessageBus.ts` and `dev/mock-game/` are identical in UnrealTemplate and UnityTemplate.
 - `src/config/scenes.ts` lists scenes as `{ name, scene }`. `vite-mock-game.ts` serves the mock game at `/mock-game/`.
-- `src/config/codewrx.ts` holds the codewrx badge settings (`SHOW_CODEWRX_BADGES`, `REMIX_REPOSITORY_URL`); `src/chrome/codewrx-badge.tsx` (with the pure `codewrx-badge-link.ts` and `codewrx-badge.css`) is rendered by `src/app.tsx` after the routes and shows on every page but `/play`. The four badge files are identical in all four starters.
+- `src/config/codewrx.ts` holds the codewrx badge settings (`SHOW_CODEWRX_BADGES`, `REMIX_REPOSITORY_URL`); `src/chrome/codewrx-badge.tsx` (with the pure `codewrx-badge-link.ts` and `codewrx-badge.css`) is rendered by `src/app.tsx` after the routes and shows at the bottom center of every page but `/play`: a slim two-part label, 20 px tall with a 44 px tap area; the "codewrx" part has the platform's color (`PLATFORM_COLOR` in `src/chrome/loading.tsx`). The four badge files are identical in all four starters.
 
 ## Game Systems  _(current-state — replace/merge)_
 _Each system, its responsibility, and its boundaries (what it owns vs. what it
@@ -58,14 +58,14 @@ delegates). One subsection per system._
   `bridge:level-changed` (frame kept); a different build or no bridge → remount with a new generation. Only scenes in the
   build's scene list load. A game asks with `SceneLoad` `{ sceneUrl }` or `{ level }`; chrome code uses
   `GameManager.RequestScene(url)`.
-- `src/config/scenes.ts`: with no settings, the mock game and its three scenes; `VITE_SCENE_BASE_URL` (a build's
+- `src/config/scenes.ts`: with no settings, the starter scene; `VITE_SCENE_BASE_URL` (a build's
   `index.html`) and `VITE_SCENE_LIST` (`Name|SceneName,...`) for a real build.
 
 ### Chrome
 
 - Splash: follows `OnLoadProgress` (`progress` 0-100, `message`) from the bus, fades out on `OnLoadComplete` or the D15
-  rule; spinner and fade are CSS. Overlay: Ping (`demo:ping` request, state set on the reply) and Menu (scene list and
-  Home; opening posts `bridge:pointer-lock` `{ wanted: false }`, closing `{ wanted: true }`). No frame loop.
+  rule; spinner and fade are CSS. Overlay: Pause (posts `game:pause`) and Ping (`demo:ping` request, state
+  set on the reply). No frame loop.
 
 ## Conventions  _(current-state — replace/merge)_
 _Naming, file/folder organization, script-component patterns, state management,
@@ -94,6 +94,32 @@ relitigate settled choices. Append new entries; supersede rather than delete._
   `@codewrx/discord-game-server` were removed; multiplayer is the engine's own (plan `starter-game-server-setup`
   D5). The toolkit's game server and its Fusion-style networked sample belong to the BabylonJS, three.js and
   Phaser starters.
+
+- **Under Construction Home and shared loading screens (2026-12-22):** the six codewrx starters share one landing page and
+  one set of loading screens; only the logo and the starter scene differ.
+  - Home (`src/pages/Home.tsx`, `Home.css`) is the same page in all six: the centered platform logo with the
+    **PLAY** button (`.splash-play`) under it, which opens the starter scene. Its tile has the platform's
+    color (`PLATFORM_COLOR` in `src/chrome/loading.tsx`) and takes the splash orange (`--splash-accent`) under the
+    pointer. BabylonJS and Generic, whose own color is that orange, take purple and navy blue. Its click handler is
+    the recipe for starting a game (`navigate('/play', …)`), written for this platform. Nothing else is on the page. A game
+    replaces it.
+  - `src/chrome/splash.css` is byte-identical in all six and styles both the preloader and the splash. Both draw
+    `src/assets/platform-logo.svg` with the `.splash-logo-image` rule (180 × 208 artwork, 150 px wide, centered), so the logo does not
+    move when the splash takes over. Change the logo's size or place only in that rule.
+  - `index.html` links `splash.css` and marks the /play page (`play-route`), so the page has the splash background before
+    React draws. The background color is the one part of that look that differs per platform: `--splash-background` in
+    `src/chrome/splash-colors.css`, chosen to suit the logo. `splash.css` imports it and the viewer's CSS uses it.
+  - The overlay is below the splash (z-index 1002 and 9999). `src/chrome/overlay.css` is byte-identical in
+    all six. Top right: `PLATFORM_NAME` (`src/chrome/loading.tsx`), 5 px from both edges; a game puts its own title there.
+    Top left: **Pause / Resume** (posts `game:pause` `{ paused }`) and **Ping** (`demo:ping`), with the answer below.
+  - The starter scene behaves the same on every platform: the camera and lights are still, about 60 dust motes drift slowly
+    up through the sunlight, `game:pause` freezes them, and `demo:ping` is answered, also while paused.
+    The dust is a particle system in the Unity scene, and `game:pause` sets `Time.timeScale` (project `UnderConstructionWeb`, `Assets/Editor/SunlitDust.cs` and `Assets/Scripts/StarterSceneBridge.cs`).
+  - The starter scene is `public/samples/under-construction/`: a Unity web player (WebGPU, with WebGL 2 as the fallback).
+    `src/config/underConstruction.ts` (the same file in all six) builds its URLs. `VITE_UNDER_CONSTRUCTION_URL`, the address of
+    a copy of that folder, replaces the local folder. README.md lists the headers such a host must send.
+  - The logo is our own drawing of an open cube with notched corners in the starters' hexagon, after Unity's cube. It is not
+    Unity's logo.
 
 ## Dependencies  _(current-state — replace/merge)_
 _Runtime and build dependencies with versions, and why each is here. Nothing new

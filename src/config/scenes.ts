@@ -1,11 +1,12 @@
 import { LEVEL_QUERY_PARAMETER, withLevel } from "../unity/system/sceneload.ts";
+import { underConstructionUrl } from "./underConstruction.ts";
 
 /**
- * The one place scenes are listed. Home shows one button per scene, and the overlay menu lists them too.
+ * The one place scenes are listed. Home opens the first one; `GameManager.RequestScene(sceneUrlOf(entry))` opens another.
  *
  * A scene URL is a Unity WebGL build's `index.html` plus its start scene: `<base>?scene=<SceneName>`.
- * - With no settings, the base is the dev mock game (`/mock-game/index.html`, served by `vite-mock-game.ts`) and the list
- *   is its three mock scenes, so the template runs with no Unity build.
+ * - With no settings, the list is the Under Construction starter scene, a Unity build in `public/samples/under-construction/`
+ *   (`underConstruction.ts` says where it loads from).
  * - `VITE_SCENE_BASE_URL` points at a served WebGL build, for example `http://localhost:8975/index.html`.
  * - `VITE_SCENE_LIST` names its scenes: `Name|SceneName,Name|SceneName`. Only scenes in the build's scene list load.
  *   Left unset with a real build, the list is the UnityToolkit test project's three scenes ({@link TEST_PROJECT_SCENES}):
@@ -13,9 +14,9 @@ import { LEVEL_QUERY_PARAMETER, withLevel } from "../unity/system/sceneload.ts";
  *   `VITE_SCENE_BASE_URL` to {@link TEST_PROJECT_BASE_URL}.
  */
 
-/** One scene button. */
+/** One scene. */
 export interface SceneEntry {
-    /** The button label, for example `"Scene 2"`. */
+    /** The scene's display name, for example `"Scene 2"`. */
     name: string;
     /** The scene's name in the build's scene list, for example `"Scene02"`. */
     scene: string;
@@ -24,15 +25,11 @@ export interface SceneEntry {
 /** The query parameter that names the start scene in a scene URL. */
 export const SCENE_QUERY_PARAMETER: string = LEVEL_QUERY_PARAMETER;
 
-/** The dev mock game's page, relative to the app root. */
-const MOCK_GAME_PAGE: string = "mock-game/index.html";
+/** The starter build's page, in the starter scene's folder. */
+const STARTER_BUILD_PAGE: string = "index.html";
 
-/** The mock game's three scenes (see `dev/mock-game/mock-game.js`). */
-const MOCK_SCENES: SceneEntry[] = [
-    { name: "Courtyard", scene: "Courtyard" },
-    { name: "Cavern", scene: "Cavern" },
-    { name: "Skyline", scene: "Skyline" },
-];
+/** The starter build's scene list. */
+const STARTER_SCENES: SceneEntry[] = [{ name: "Under Construction", scene: "UnderConstruction" }];
 
 /** Where `UnityToolkit/Tools/serve-export.mjs` serves the UnityToolkit test project's WebGL build. */
 export const TEST_PROJECT_BASE_URL: string = "http://localhost:8960/index.html";
@@ -65,21 +62,21 @@ function parseSceneList(sceneList: string): SceneEntry[] {
     return entries;
 }
 
-/** The configured build page, or "" for the mock game. */
+/** Your build's page from `VITE_SCENE_BASE_URL`, or "" while the starter scene stands in. */
 const configuredBaseUrl: string = (import.meta.env.VITE_SCENE_BASE_URL ?? "").trim();
 
-/** True when the scene buttons open the dev mock game instead of a real build. */
-export const USES_MOCK_GAME: boolean = configuredBaseUrl === "";
+/** True while no build is configured, so the starter scene is the one that plays. */
+const USES_STARTER_SCENE: boolean = configuredBaseUrl === "";
 
 /** The configured `VITE_SCENE_LIST`, or "" when unset. */
 const configuredSceneList: string = (import.meta.env.VITE_SCENE_LIST ?? "").trim();
 
 /**
- * Chooses the listed scenes: the mock game's, the configured list, or the test project's when a build has no list.
- * @returns The scene entries for Home and the overlay menu.
+ * Chooses the listed scenes: the starter scene, the configured list, or the test project's when a build has no list.
+ * @returns The scene entries.
  */
 function resolveScenes(): SceneEntry[] {
-    if (USES_MOCK_GAME) return MOCK_SCENES;
+    if (USES_STARTER_SCENE) return STARTER_SCENES;
     if (configuredSceneList === "") return TEST_PROJECT_SCENES;
     return parseSceneList(configuredSceneList);
 }
@@ -89,11 +86,10 @@ export const SCENES: SceneEntry[] = resolveScenes();
 
 /**
  * The build page every listed scene starts from, absolute.
- * @returns The configured `VITE_SCENE_BASE_URL`, or the mock game's page under the app root.
+ * @returns The configured `VITE_SCENE_BASE_URL`, or the starter build's page.
  */
 export function sceneBaseUrl(): string {
-    if (!USES_MOCK_GAME) return configuredBaseUrl;
-    return new URL(MOCK_GAME_PAGE, new URL(import.meta.env.BASE_URL, window.location.href)).href;
+    return USES_STARTER_SCENE ? underConstructionUrl(STARTER_BUILD_PAGE) : configuredBaseUrl;
 }
 
 /**

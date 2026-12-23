@@ -1,7 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
-  <title>Game frame mark</title>
-  <polygon points="60,6 106,33 106,87 60,114 14,87 14,33" fill="none" stroke="#4fc3f7" stroke-width="5" stroke-linejoin="round"/>
-  <polygon points="60,20 94,40 94,80 60,100 26,80 26,40" fill="#4fc3f7" fill-opacity="0.12"/>
-  <path d="M44 42 L36 42 L36 78 L44 78 M76 42 L84 42 L84 78 L76 78" fill="none" stroke="#e8edf5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-  <polygon points="53,48 72,60 53,72" fill="#e8edf5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 208" width="180" height="208">
+  <title>Unity WebGL starter</title>
+  <polygon points="0,52 90,104 90,208 0,156" fill="#4d6178"/>
+  <polygon points="90,104 180,52 180,156 90,208" fill="#5c728b"/>
+  <polygon points="90,0 180,52 90,104 0,52" fill="#a9bccf"/>
+  <clipPath id="w0"><polygon points="97.2,24.96 97.2,46.59 124.56,62.4 90,82.37 55.44,62.4 82.8,46.59 82.8,24.96"/></clipPath>
+  <g clip-path="url(#w0)">
+  <polygon points="18,20.8 162,20.8 162,132.8 18,132.8" fill="#4d6178"/>
+  <polygon points="90,41.63 124.94,62.4 90,85.44" fill="#2b394a"/>
+  <polygon points="90,41.63 55.06,62.4 90,85.44" fill="#2b394a"/>
+  <polygon points="90,52.83 124.56,72.8 90,92.77 55.44,72.8" fill="#4d6178"/>
+  </g>
+  <polygon points="97.2,24.96 162,62.4 90,104 18,62.4 82.8,24.96 82.8,46.59 55.44,62.4 90,82.37 124.56,62.4 97.2,46.59" fill="#ffffff" stroke="#ffffff" stroke-width="0.4" stroke-linejoin="round"/>
+  <clipPath id="w1"><polygon points="154.85,149.76 136.12,138.94 108.75,154.73 108.73,114.82 143.31,94.87 143.32,126.47 162.05,137.28"/></clipPath>
+  <g clip-path="url(#w1)">
+  <polygon points="198.05,83.25 126.05,207.95 29.06,151.95 101.06,27.25" fill="#3b4c60"/>
+  <polygon points="144.01,135.18 108.55,155.06 106.07,113.28" fill="#2b394a"/>
+  <polygon points="144.01,135.18 143.5,94.54 106.07,113.28" fill="#2b394a"/>
+  <polygon points="134.31,129.58 99.74,149.53 99.73,109.62 134.3,89.67" fill="#3b4c60"/>
+  </g>
+  <polygon points="154.85,149.76 90.03,187.15 90,104 162.03,62.45 162.05,137.28 143.32,126.47 143.31,94.87 108.73,114.82 108.75,154.73 136.12,138.94" fill="#e6e4dd" stroke="#e6e4dd" stroke-width="0.4" stroke-linejoin="round"/>
+  <clipPath id="w2"><polygon points="17.95,137.28 36.68,126.47 36.69,94.87 71.27,114.82 71.25,154.73 43.88,138.94 25.15,149.76"/></clipPath>
+  <g clip-path="url(#w2)">
+  <polygon points="53.95,207.95 -18.05,83.25 78.94,27.25 150.94,151.95" fill="#3b4c60"/>
+  <polygon points="35.99,135.18 36.5,94.54 73.93,113.28" fill="#2b394a"/>
+  <polygon points="35.99,135.18 71.45,155.06 73.93,113.28" fill="#2b394a"/>
+  <polygon points="45.69,129.58 45.7,89.67 80.27,109.62 80.26,149.53" fill="#3b4c60"/>
+  </g>
+  <polygon points="17.95,137.28 17.97,62.45 90,104 89.97,187.15 25.15,149.76 43.88,138.94 71.25,154.73 71.27,114.82 36.69,94.87 36.68,126.47" fill="#d5d2c9" stroke="#d5d2c9" stroke-width="0.4" stroke-linejoin="round"/>
 </svg>

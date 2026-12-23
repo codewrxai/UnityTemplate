@@ -12,14 +12,35 @@ Unity plays two roles in the multi-platform starters, kept apart: on the Babylon
 
 ```bash
 npm install
-npm run dev            # http://localhost:5173 — Home lists the mock game's three scenes
+npm run dev            # http://localhost:5173 — PLAY opens the starter scene
 npm run build          # type-check and build into dist/
 npm run lint
 ```
 
-With no build configured, Home's scene buttons open the **mock game** (`dev/mock-game/`, served at `/mock-game/`): a plain
-page that plays the game side of the bridge with no engine, so the template runs and can be tested anywhere.
-`/play?scene=/mock-game/index.html?scene=Courtyard%26nobridge=1` plays it as a build without the bridge.
+A **mock game** (`dev/mock-game/`, served at `/mock-game/`) is there for testing: a plain page that plays the game side of
+the bridge with no engine.
+`/play?scene=/mock-game/index.html?scene=Courtyard` opens it, and adding `%26nobridge=1` plays it as a build without the bridge.
+
+## The starter scene
+
+Home's **PLAY** button opens the starter scene in `public/samples/under-construction/`: a Unity web player (WebGPU, with WebGL 2 as the fallback).
+
+To load it from somewhere else, such as an S3 bucket, copy that folder there and set its address in `.env` (see
+`.env.example`), then restart the dev server or build again:
+
+```bash
+VITE_UNDER_CONSTRUCTION_URL=https://your-bucket.example.com/under-construction/
+```
+
+The scene runs in a frame, so the host must send `Cross-Origin-Resource-Policy: cross-origin` on every file and
+`Cross-Origin-Embedder-Policy: credentialless` on `index.html`; without them the browser blocks it. An S3 bucket cannot send
+these two headers by itself: put CloudFront in front of it with a response headers policy that adds them.
+
+The player talks to this app only from its own address and the addresses in its bridge settings (`AllowedOrigins`). From this
+app's folder that always matches. On another host, add your site's address to the Unity project's list and build again;
+otherwise the scene still shows, but after a long wait, and the overlay's buttons do nothing.
+
+To start your own game instead, change the `navigate('/play', …)` call in `src/pages/Home.tsx`.
 
 ## Play a Unity WebGL build
 
@@ -58,7 +79,8 @@ compressed files again.
 ## Scenes
 
 `src/config/scenes.ts` is the one place scenes are listed, as `{ name, scene }`. A scene URL is the build's `index.html`
-plus its start scene, `…/index.html?scene=<SceneName>`; Home shows one button per scene and the overlay menu lists them.
+plus its start scene, `…/index.html?scene=<SceneName>`; Home opens the first one. To offer the
+others, call `GameManager.RequestScene(sceneUrlOf(entry))` from a menu of your own.
 
 Changing scene (`src/unity/system/sceneload.ts`):
 
@@ -89,8 +111,10 @@ const reply = await GameManager.EventBus.Request("demo:ping");
 - Per-frame HUD values never cross the bridge: the in-game HUD is the player's own uGUI / UI Toolkit; React draws menus
   and overlays.
 
-The overlay (`src/chrome/overlay.tsx`): **Ping** sends the `demo:ping` request and shows the answer; the **Menu** posts
-`bridge:pointer-lock` `{ wanted: false }` while it is open, so the game releases the mouse.
+The overlay (`src/chrome/overlay.tsx`): **Pause** posts `game:pause` `{ paused }` (subscribe to it in
+your game, for example to set `Time.timeScale`; the starter scene does); **Ping** sends the `demo:ping` request and shows the answer. A
+menu of your own should post `bridge:pointer-lock` `{ wanted: false }` while it is open, so the game releases the mouse, and
+`{ wanted: true }` when it closes.
 
 ## Multiplayer
 
@@ -113,7 +137,8 @@ and `@codewrx/discord-game-server`: delete them; never recreate a `server/` fold
 | `src/unity/globals.ts` | Engine-free `GameManager` |
 | `src/unity/mount.tsx` | SSR-safe mount for other hosts |
 | `src/messaging/` | The bridge contract and the frame bus |
-| `src/config/scenes.ts` | The scene list |
+| `src/config/scenes.ts`, `underConstruction.ts` | The scene list, and where the starter scene loads from |
+| `public/samples/under-construction/` | The starter scene |
 | `src/chrome/` | Splash, preloader, overlay |
 | `dev/mock-game/`, `vite-mock-game.ts` | The mock game and its dev server plugin |
 
